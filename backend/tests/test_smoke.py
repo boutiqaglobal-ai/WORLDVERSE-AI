@@ -1,0 +1,16 @@
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+
+def test_world_catalogue():
+    response = client.get("/api/worlds")
+    assert response.status_code == 200
+    assert any(item["id"] == "frozen-frontier" for item in response.json()["items"])
