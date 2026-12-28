@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATHRAN | Worlds Awaken</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#edf6ff;background:#07111d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#173b53,#07111d 70%);min-height:100vh}.shell{max-width:1100px;margin:auto;padding:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#8ee8e1}.sub{color:#9db8c8;font-size:12px}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.stat{background:#102638;border:1px solid #27536a;border-radius:10px;padding:8px 12px;font-size:13px}.stat b{color:#9ff0df}.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}.stage{position:relative;background:#0b2431;border:1px solid #2b6471;border-radius:16px;overflow:hidden}canvas{display:block;width:100%;height:auto;touch-action:none}.side{background:#102638;border:1px solid #27536a;border-radius:14px;padding:14px}.side h2{font-size:16px;margin:0 0 10px;color:#a6f3e6}.side p,.side li{font-size:13px;line-height:1.8;color:#b7cbd4}.btn{width:100%;border:1px solid #4d9b9a;background:#164b55;color:#eafffa;padding:10px;border-radius:9px;font-weight:bold;margin:5px 0;cursor:pointer}.btn:disabled{opacity:.4}.message{min-height:42px;color:#a8e6d9;font-size:12px;line-height:1.7}.touch{display:none;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;margin-top:10px}.touch button{height:42px;background:#193d50;color:white;border:1px solid #477b89;border-radius:8px;font-size:18px}@media(max-width:760px){.layout{grid-template-columns:1fr}.side{order:2}.touch{display:grid}.side ul{margin:5px 0}} 
+</style></head>
+<body><main class="shell">
+<header class="head"><div><div class="logo">ATHRAN</div><div class="sub">WORLDS AWAKEN · نموذج لعب أولي مستقل</div></div><div class="sub">العربية · Prototype 0.1</div></header>
+<div class="hud"><div class="stat">❤️ الصحة: <b id="hp">100</b></div><div class="stat">🌡️ الدفء: <b id="warm">75</b></div><div class="stat">🪵 الخشب: <b id="wood">0</b></div><div class="stat">🔷 شظايا: <b id="crystal">0</b></div><div class="stat">🐾 رفقة: <b id="bond">0</b></div></div>
+<div class="layout"><section class="stage"><canvas id="game" width="800" height="520" aria-label="عالم أثران القابل للعب"></canvas><div class="touch"><span></span><button data-key="ArrowUp">↑</button><span></span><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div></section>
+<aside class="side"><h2>رحلة الوادي الأول</h2><p>استكشف الوادي، اجمع الخشب وشظايا الفجر، واقترب من مخلوق الوادي لتكوين رابطة معه. ابقَ دافئاً قبل حلول الليل.</p><button class="btn" id="camp">🔥 إنشاء موقد (5 خشب)</button><button class="btn" id="rest">🏕️ استرح قرب الموقد</button><div class="message" id="msg">تحرك بأسهم لوحة المفاتيح أو أزرار الهاتف. اقترب من الموارد واضغط مسافة لجمعها.</div><hr style="border-color:#27536a"><h2>المهام</h2><ul><li>اجمع 5 قطع خشب.</li><li>اجمع 3 شظايا فجر.</li><li>اقترب من مخلوق الوادي.</li><li>أنشئ موقداً للبقاء دافئاً.</li></ul><p class="sub">هذه تجربة محلية فردية؛ لا يوجد اتصال شبكي أو مشتريات أو مكافآت مالية.</p></aside></div>
+</main>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');const ui=id=>document.getElementById(id);
+const player={x:390,y:270,r:13,hp:100,warm:75,wood:0,crystal:0,bond:0};const keys={};let camp=null,night=0,done=false;
+const trees=[{x:100,y:110},{x:190,y:390},{x:650,y:120},{x:690,y:390},{x:300,y:90},{x:510,y:430}];
+const shards=[{x:260,y:210},{x:560,y:250},{x:420,y:430}];const beast={x:600,y:330,phase:0};
+function say(t){ui('msg').textContent=t}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function draw(){x.clearRect(0,0,800,520);let g=x.createLinearGradient(0,0,800,520);g.addColorStop(0,'#173c4b');g.addColorStop(1,'#102c3b');x.fillStyle=g;x.fillRect(0,0,800,520);
+ // terrain bands and paths
+ x.strokeStyle='rgba(146,207,203,.12)';x.lineWidth=2;for(let i=0;i<8;i++){x.beginPath();x.arc(390,260,70+i*38,0,Math.PI*2);x.stroke()}
+ x.fillStyle='#7cb7a0';x.font='bold 15px Tahoma';x.fillText('وادي الندى',28,32);
+ trees.forEach(t=>{x.fillStyle='#254d48';x.beginPath();x.arc(t.x,t.y,24,0,Math.PI*2);x.fill();x.fillStyle='#3b7663';x.beginPath();x.arc(t.x,t.y-8,17,0,Math.PI*2);x.fill();x.fillStyle='#b5a17a';x.fillRect(t.x-4,t.y+12,8,15)});
+ shards.forEach(s=>{x.fillStyle='#78f1df';x.beginPath();x.moveTo(s.x,s.y-13);x.lineTo(s.x+10,s.y);x.lineTo(s.x,s.y+13);x.lineTo(s.x-10,s.y);x.closePath();x.fill();x.fillStyle='#d8fff7';x.fillRect(s.x-2,s.y-8,3,10)});
+ if(camp){x.fillStyle='#e9a45e';x.beginPath();x.arc(camp.x,camp.y,17,0,Math.PI*2);x.fill();x.fillStyle='#fff0a8';x.beginPath();x.arc(camp.x,camp.y,8,0,Math.PI*2);x.fill();x.fillStyle='#ffd99a';x.font='12px Tahoma';x.fillText('موقد',camp.x-16,camp.y+34)}
+ // companion creature
+ x.fillStyle='#a9c6d1';x.beginPath();x.arc(beast.x,beast.y,18,0,Math.PI*2);x.fill();x.fillStyle='#314c5d';x.beginPath();x.moveTo(beast.x-12,beast.y-12);x.lineTo(beast.x-8,beast.y-29);x.lineTo(beast.x+1,beast.y-14);x.fill();x.beginPath();x.moveTo(beast.x+8,beast.y-12);x.lineTo(beast.x+16,beast.y-27);x.lineTo(beast.x+17,beast.y-7);x.fill();x.fillStyle='#18303d';x.beginPath();x.arc(beast.x+7,beast.y-2,2,0,Math.PI*2);x.fill();
+ // player
+ x.fillStyle='#e9c58a';x.beginPath();x.arc(player.x,player.y,player.r,0,Math.PI*2);x.fill();x.fillStyle='#285b68';x.fillRect(player.x-9,player.y+8,18,12);x.fillStyle='#f3e6ce';x.beginPath();x.arc(player.x,player.y-4,7,0,Math.PI*2);x.fill();
+ x.fillStyle='rgba(3,12,20,.55)';x.fillRect(12,474,776,32);x.fillStyle='#e5f7f4';x.font='13px Tahoma';x.fillText('استكشف واجمع الموارد · المسافة للتفاعل · تجنب انخفاض الدفء',25,495);
+ if(player.warm<25){x.fillStyle='rgba(5,15,28,.35)';x.fillRect(0,0,800,520)}
+}
+function sync(){['hp','warm','wood','crystal','bond'].forEach(k=>ui(k).textContent=player[k])}
+function interact(){let nearTree=trees.find(t=>dist(player,t)<48),nearShard=shards.find(s=>dist(player,s)<38);if(nearTree){trees.splice(trees.indexOf(nearTree),1);player.wood++;say('جمعت خشباً من الشجرة.');}else if(nearShard){shards.splice(shards.indexOf(nearShard),1);player.crystal++;say('حصلت على شظية فجر متوهجة.');}else if(dist(player,beast)<58){if(player.bond===0){player.bond=1;say('وثق بك مخلوق الوادي! أصبحتما رفيقين.');}else say('مخلوق الوادي يسير بجانبك.');}else say('اقترب من شجرة أو شظية أو مخلوق للتفاعل.');sync();draw()}
+function move(){let dx=0,dy=0;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;let m=Math.hypot(dx,dy)||1;player.x=Math.max(25,Math.min(775,player.x+dx/m*3));player.y=Math.max(45,Math.min(455,player.y+dy/m*3));}
+window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();interact()}});window.addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+ui('camp').onclick=()=>{if(camp){say('لديك موقد بالفعل.');return}if(player.wood<5){say('تحتاج إلى 5 قطع خشب لإنشاء الموقد.');return}player.wood-=5;camp={x:player.x+28,y:player.y+20};say('أنشأت موقداً. اقترب منه لاستعادة الدفء.');sync();draw()};
+ui('rest').onclick=()=>{if(camp&&dist(player,camp)<65){player.warm=Math.min(100,player.warm+35);player.hp=Math.min(100,player.hp+10);say('استعدت الدفء والصحة قرب الموقد.')}else say('أنشئ موقداً ثم اقترب منه للاستراحة.');sync();draw()};
+setInterval(()=>{move();night++;let near=camp&&dist(player,camp)<85;player.warm=Math.max(0,Math.min(100,player.warm+(near?1.5:-0.35)));if(player.warm===0)player.hp=Math.max(0,player.hp-.25);if(player.bond&&Math.random()<.1){beast.x+=(player.x-beast.x)*.04;beast.y+=(player.y-beast.y)*.04}sync();draw();if(player.hp<=0&&!done){done=true;say('انتهت الرحلة. أعد تحميل الصفحة لبدء تجربة جديدة.')}},40);
+draw();sync();
+</script></body></html>
