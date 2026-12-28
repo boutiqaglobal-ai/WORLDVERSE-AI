@@ -29,7 +29,7 @@ Open `http://127.0.0.1:8000` for the API and `http://127.0.0.1:8000/docs` for in
 
 ## First vertical slice
 
-The first playable milestone should be a small, original **Frozen Frontier** survival prototype: one compact snowy map, weather and temperature loop, basic gathering/crafting, wildlife NPCs, and a single-player test scene. Multiplayer and user-generated worlds follow after the core loop is stable.
+The first playable milestone should be an original **ATHRAN: Worlds Awaken** browser-playable prototype: Valley of First Light, exploration, resource gathering, warmth management, a campfire, and a bondable valley creature. See `games/athran/index.html`. Multiplayer and user-generated worlds follow after the core loop is stable.
 
 ## Safety and governance
 
