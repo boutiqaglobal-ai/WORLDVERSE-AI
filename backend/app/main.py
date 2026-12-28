@@ -111,3 +111,11 @@ def get_content_job(job_id: str):
 def dashboard():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     return HTMLResponse(html)
+
+
+@app.get("/games/athran/", response_class=HTMLResponse)
+def athran_game():
+    game = ROOT / "games" / "athran" / "index.html"
+    if not game.exists():
+        raise HTTPException(status_code=404, detail="ATHRAN prototype not found")
+    return HTMLResponse(game.read_text(encoding="utf-8"))
